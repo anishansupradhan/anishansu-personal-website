@@ -1,0 +1,400 @@
+---
+// Figma 2:164. Static HTML first (works without JS); the script below turns it into a small shell.
+import { Image } from 'astro:assets';
+import dotRed from '../assets/dot-red.svg';
+import dotYellow from '../assets/dot-yellow.svg';
+import dotGreen from '../assets/dot-green.svg';
+import { getPosts, formatDate } from '../lib/posts';
+import { url } from '../lib/url';
+import { NOW, SITE } from '../site';
+
+// Build-time index the shell uses for `ls`, `cat` and tab completion.
+const posts = (await getPosts()).map((p) => ({ slug: p.id, title: p.data.title, date: formatDate(p.data.date) }));
+const links = {
+  github: SITE.github,
+  email: SITE.email ? `mailto:${SITE.email}` : '',
+  rss: url('/rss.xml'),
+  blog: url('/blog/'),
+};
+// Printed by the `help` command.
+const help: [string, string][] = [
+  ['whoami', 'who I am'],
+  ['now', 'what I’m up to'],
+  ['ls', 'list posts'],
+  ['cat <post>', 'read a post (open works too)'],
+  ['github', 'open GitHub'],
+  ['email', 'send me an email'],
+  ['rss', 'subscribe'],
+  ['clear', 'clear the screen'],
+];
+const config = JSON.stringify({ posts, links, now: NOW, bio: SITE.description, author: SITE.author, help });
+---
+
+<div class="terminal" data-terminal data-config={config}>
+  <div class="bar">
+    <span class="dots" aria-hidden="true">
+      <Image src={dotRed} alt="" width={10} height={10} />
+      <Image src={dotYellow} alt="" width={10} height={10} />
+      <Image src={dotGreen} alt="" width={10} height={10} />
+    </span>
+    <span class="title">zsh — ~/anishansu</span>
+    <span class="spacer" aria-hidden="true"></span>
+  </div>
+  <div class="body">
+    <div class="output" data-output aria-live="polite">
+      {/* No-JS fallback. With JS, the script replaces this with the STARTUP commands. */}
+      <p><span class="ps">$ </span><span class="cmd">cat now.txt</span></p>
+      {NOW.map((line) => <p>&gt; {line}</p>)}
+      <p><span class="ps">$ </span><span class="cmd">ls ./elsewhere</span></p>
+      <p class="elsewhere">
+        <a href={links.github} rel="me">github</a>{
+          links.email && <a href={links.email}>email</a>
+        }{!links.email && <span>email</span>}<a href={links.rss}>rss</a>
+      </p>
+    </div>
+    <label class="prompt">
+      <span aria-hidden="true">$</span>
+      <span class="line" aria-hidden="true"
+        ><span class="typed" data-before></span><span class="cursor" data-cursor></span><span
+          class="typed"
+          data-after></span
+        ></span
+      >
+      <input
+        class="input"
+        data-input
+        type="text"
+        aria-label="Terminal: type a command, or help"
+        autocomplete="off"
+        autocapitalize="off"
+        autocorrect="off"
+        spellcheck="false"
+        enterkeyhint="go"
+        tabindex="-1"
+        disabled
+      />
+    </label>
+  </div>
+</div>
+
+<style>
+  .terminal {
+    width: 100%;
+    background: var(--term-bg);
+    color: var(--term-text);
+    border-radius: var(--radius-terminal);
+    box-shadow: var(--term-shadow);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.75;
+    overflow: hidden;
+  }
+  .terminal.is-live {
+    cursor: text;
+  }
+  .terminal:has(.input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--term-border);
+  }
+  .dots {
+    display: flex;
+    gap: 8px;
+  }
+  .title {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .spacer {
+    width: 46px;
+    flex: none;
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 18px 20px 22px;
+  }
+  .output {
+    max-height: 420px;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .output :global(p) {
+    margin: 0;
+  }
+  .output :global(.ps) {
+    color: var(--term-green);
+  }
+  .output :global(.cmd) {
+    color: var(--term-bright);
+  }
+  .output :global(a) {
+    color: inherit;
+  }
+  .output :global(a:hover) {
+    color: var(--term-bright);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  /* Two columns so a long description wraps under itself, not under the command. */
+  .output :global(.help-row) {
+    display: grid;
+    grid-template-columns: 12ch 1fr;
+    padding-left: 2ch;
+  }
+  .elsewhere {
+    display: flex;
+    gap: 4ch;
+  }
+  .prompt {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 1.75em;
+  }
+  .line {
+    white-space: pre;
+    overflow: hidden;
+  }
+  .typed {
+    color: var(--term-bright);
+  }
+  .cursor {
+    display: inline-block;
+    min-width: 8px;
+    height: 17px;
+    vertical-align: -3px;
+    line-height: 17px;
+    background: var(--term-green);
+    color: var(--term-bg);
+    animation: blink 1.1s steps(1) infinite;
+  }
+  .is-typing .cursor {
+    animation: none;
+  }
+  /* Kept in the layout for focus and the on-screen keyboard, but invisible. 16px avoids iOS zoom. */
+  .input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    font-size: 16px;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  type Config = {
+    posts: { slug: string; title: string; date: string }[];
+    links: { github: string; email: string; rss: string; blog: string };
+    now: string[];
+    bio: string;
+    author: string;
+    help: [string, string][];
+  };
+
+  // Commands run on page load, in order.
+  const STARTUP = ['whoami', 'help'];
+  const COMMANDS = ['help', 'whoami', 'now', 'ls', 'cat', 'open', 'github', 'email', 'rss', 'clear'];
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-terminal]')) {
+    const cfg: Config = JSON.parse(root.dataset.config ?? '{}');
+    const out = root.querySelector<HTMLElement>('[data-output]')!;
+    const input = root.querySelector<HTMLInputElement>('[data-input]')!;
+    const before = root.querySelector<HTMLElement>('[data-before]')!;
+    const cursor = root.querySelector<HTMLElement>('[data-cursor]')!;
+    const after = root.querySelector<HTMLElement>('[data-after]')!;
+    const history: string[] = [];
+    let hIndex = 0;
+    let typingTimer = 0;
+
+    input.disabled = false;
+    input.tabIndex = 0;
+    root.classList.add('is-live');
+
+    const render = () => {
+      const v = input.value;
+      const pos = input.selectionStart ?? v.length;
+      before.textContent = v.slice(0, pos);
+      cursor.textContent = v.slice(pos, pos + 1);
+      after.textContent = v.slice(pos + 1);
+      root.classList.add('is-typing');
+      clearTimeout(typingTimer);
+      typingTimer = window.setTimeout(() => root.classList.remove('is-typing'), 600);
+    };
+
+    const line = (...parts: (string | Node)[]) => {
+      const p = document.createElement('p');
+      p.append(...parts);
+      out.append(p);
+    };
+    const span = (cls: string, text: string) => {
+      const s = document.createElement('span');
+      s.className = cls;
+      s.textContent = text;
+      return s;
+    };
+    const helpRow = (c: string, d: string) => {
+      const p = document.createElement('p');
+      p.className = 'help-row';
+      p.append(span('', c), span('', d));
+      return p;
+    };
+    const link = (href: string, text: string) => {
+      const a = document.createElement('a');
+      a.href = href;
+      a.textContent = text;
+      return a;
+    };
+    const go = (href: string, newTab = false) => {
+      if (newTab) window.open(href, '_blank', 'noopener');
+      else window.location.href = href;
+    };
+    const postUrl = (slug: string) => `${cfg.links.blog}${slug}/`;
+
+    const listPosts = () => {
+      if (!cfg.posts.length) return line('no posts yet');
+      for (const p of cfg.posts) line(`${p.date}  `, link(postUrl(p.slug), p.slug));
+    };
+
+    const run = (raw: string) => {
+      const [cmd = '', ...args] = raw.trim().split(/\s+/);
+      const arg = args.join(' ').replace(/^\.\/(blog\/)?/, '').replace(/\/$/, '');
+      switch (cmd) {
+        case '':
+          return;
+        case 'help':
+          line('commands:');
+          for (const [c, d] of cfg.help) out.append(helpRow(c, d));
+          return;
+        case 'whoami':
+          return line(`${cfg.author}. ${cfg.bio}`);
+        case 'now':
+          return cfg.now.forEach((n) => line(`> ${n}`));
+        case 'ls':
+          if (/^\.?\/?elsewhere\/?$/.test(args[0] ?? '')) return line('github    email    rss');
+          if (args.length && arg !== 'blog' && arg !== '') return line(`ls: ${args[0]}: no such directory`);
+          return listPosts();
+        case 'cat':
+        case 'open': {
+          if (!arg) return line(`usage: ${cmd} <post>  (try ls)`);
+          const post = cfg.posts.find((p) => p.slug === arg);
+          if (!post) return line(`${cmd}: ${arg}: no such post`);
+          line(`opening ${post.title}…`);
+          return go(postUrl(post.slug));
+        }
+        case 'github':
+          line('opening github…');
+          return go(cfg.links.github, true);
+        case 'email':
+          if (!cfg.links.email) return line('email: not set up yet');
+          return go(cfg.links.email);
+        case 'rss':
+          return go(cfg.links.rss);
+        case 'clear':
+          out.replaceChildren();
+          return;
+        default:
+          line(`command not found: ${cmd}`);
+          line("type 'help' to see what's available");
+      }
+    };
+
+    const complete = () => {
+      const v = input.value;
+      const parts = v.split(/\s+/);
+      let options: string[];
+      let prefix: string;
+      if (parts.length <= 1) {
+        prefix = parts[0] ?? '';
+        options = COMMANDS.filter((c) => c.startsWith(prefix));
+        if (options.length === 1) return set(`${options[0]} `);
+      } else if (parts[0] === 'cat' || parts[0] === 'open') {
+        prefix = parts.slice(1).join(' ');
+        options = cfg.posts.map((p) => p.slug).filter((s) => s.startsWith(prefix));
+        if (options.length === 1) return set(`${parts[0]} ${options[0]}`);
+      } else return;
+      if (options.length > 1) {
+        echo(v);
+        line(options.join('    '));
+        // Fill in the shared prefix.
+        let common = options[0]!;
+        for (const o of options) while (!o.startsWith(common)) common = common.slice(0, -1);
+        if (common.length > prefix.length) set(v.slice(0, v.length - prefix.length) + common);
+      }
+    };
+
+    const set = (value: string) => {
+      input.value = value;
+      input.setSelectionRange(value.length, value.length);
+      render();
+    };
+    const echo = (value: string) => line(span('ps', '$ '), span('cmd', value));
+
+    input.addEventListener('input', render);
+    input.addEventListener('keyup', render);
+    input.addEventListener('click', render);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const value = input.value;
+        echo(value);
+        if (value.trim()) history.push(value);
+        hIndex = history.length;
+        set('');
+        run(value);
+        out.scrollTop = out.scrollHeight;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (hIndex > 0) set(history[--hIndex] ?? '');
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (hIndex < history.length) set(history[++hIndex] ?? '');
+      } else if (e.key === 'Tab' && input.value) {
+        // Only capture Tab while there's something to complete, so keyboard users can still tab past.
+        e.preventDefault();
+        complete();
+        out.scrollTop = out.scrollHeight;
+      } else if (e.key === 'l' && e.ctrlKey) {
+        e.preventDefault();
+        out.replaceChildren();
+      }
+    });
+
+    // Swap the no-JS fallback for real command output, so it always matches what typing them prints.
+    out.replaceChildren();
+    for (const c of STARTUP) {
+      echo(c);
+      run(c);
+    }
+
+    root.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) return;
+      if (window.getSelection()?.toString()) return;
+      input.focus({ preventScroll: true });
+    });
+  }
+</script>

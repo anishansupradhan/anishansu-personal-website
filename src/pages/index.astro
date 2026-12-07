@@ -1,0 +1,123 @@
+---
+// Home. Figma 3:12 (desktop) / 3:128 (phone).
+import Base from '../layouts/Base.astro';
+import Terminal from '../components/Terminal.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts } from '../lib/posts';
+import { url } from '../lib/url';
+import { Image } from 'astro:assets';
+import portrait from '../assets/anishansu.png';
+
+const recent = (await getPosts()).slice(0, 3);
+---
+
+<Base>
+  <section class="intro">
+    <div class="grid-paper" aria-hidden="true"></div>
+    <div class="container stack">
+      <p class="t-label eyebrow">$ whoami</p>
+      <div class="hero">
+        <h1 class="t-display headline">Hi, I’m Anishansu. I build things for the web and write down what I learn.</h1>
+        <Image
+          class="portrait"
+          src={portrait}
+          alt="Anishansu Pradhan"
+          width={220}
+          height={220}
+          densities={[1, 2]}
+          fit="cover"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+      <p class="t-body">Developer, tinkerer, occasional writer. This is where I keep notes on code, tools and side projects.</p>
+      <Terminal />
+    </div>
+  </section>
+
+  <section class="writing" aria-labelledby="recent-writing">
+    <div class="container stack">
+      <div class="section-head">
+        <h2 id="recent-writing" class="t-label">// recent writing</h2>
+        <a class="t-mono mono-link" href={url('/blog/')}>cd ./blog</a>
+      </div>
+      <PostList posts={recent} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    position: relative;
+    padding: var(--intro-top) 0 var(--intro-bottom);
+    overflow: clip;
+  }
+  /* 32px grid of 1px ink lines at 7%, fading to paper toward the bottom (Figma "Grid Paper" + "Grid Fade"). */
+  .grid-paper {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 640px;
+    pointer-events: none;
+    background-image: linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: -0.5px -0.5px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.7) 40%, transparent 85%);
+    mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.7) 40%, transparent 85%);
+  }
+  .stack {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .headline {
+    max-width: 620px;
+    color: var(--ink);
+  }
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+  }
+  .portrait {
+    flex: none;
+    width: 220px;
+    height: 220px;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--paper);
+    object-fit: cover;
+    object-position: 50% 40%;
+  }
+  @media (max-width: 1199px) {
+    .portrait {
+      width: 176px;
+      height: 176px;
+    }
+  }
+  /* Phone: photo sits above the headline. */
+  @media (max-width: 809px) {
+    .hero {
+      flex-direction: column-reverse;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    .portrait {
+      width: 128px;
+      height: 128px;
+      padding: 4px;
+    }
+  }
+  .writing {
+    padding: var(--writing-top) 0 var(--writing-bottom);
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+// Figma 2:122 (Default 2:116, Current 2:119). Current = ink text with a 2px accent bar 6px below.
+import { url } from '../lib/url';
+
+interface Props {
+  href: string;
+}
+const { href } = Astro.props;
+const target = url(href);
+const path = Astro.url.pathname;
+const current = href === '/' ? path === target : path.startsWith(target);
+---
+
+<a class="nav-link t-mono" href={target} aria-current={current ? 'page' : undefined}><slot /></a>
+
+<style>
+  .nav-link {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--muted);
+    transition: color 0.15s ease;
+  }
+  /* Always reserve the underline so current and default links line up. */
+  .nav-link::after {
+    content: '';
+    height: 2px;
+    background: transparent;
+  }
+  .nav-link:hover {
+    color: var(--ink);
+  }
+  .nav-link[aria-current='page'] {
+    color: var(--ink);
+  }
+  .nav-link[aria-current='page']::after {
+    background: var(--accent);
+  }
+</style>

@@ -1,0 +1,111 @@
+---
+// Post page. Figma 3:299 (desktop) / 3:334 (phone).
+import '../styles/prose.css';
+import Base from './Base.astro';
+import Tag from '../components/Tag.astro';
+import { url } from '../lib/url';
+import { formatDate, readTime, type Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+  prev?: Post;
+  next?: Post;
+}
+
+const { post, prev, next } = Astro.props;
+const { title, summary, date, tag } = post.data;
+---
+
+<Base title={title} description={summary} type="article" publishedTime={date}>
+  <article class="article">
+    <a class="t-mono mono-link back" href={url('/blog/')}>cd ../blog</a>
+    <header class="header">
+      <p class="t-mono meta">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        <span>· {readTime(post)} read</span>
+        <Tag name={tag} />
+      </p>
+      <h1 class="t-post-heading">{title}</h1>
+      <p class="t-body">{summary}</p>
+    </header>
+    <hr class="divider" />
+    <div class="prose">
+      <slot />
+    </div>
+    {
+      (prev || next) && (
+        <nav class="t-mono pager" aria-label="More posts">
+          {prev && (
+            <a class="mono-link" href={url(`/blog/${prev.id}/`)} rel="prev">
+              prev: {prev.data.title}
+            </a>
+          )}
+          {next && (
+            <a class="mono-link next" href={url(`/blog/${next.id}/`)} rel="next">
+              next: {next.data.title}
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .article {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    max-width: calc(var(--article-max) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: var(--article-top) var(--gutter) var(--writing-bottom);
+  }
+  .back {
+    align-self: flex-start;
+  }
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+  }
+  .meta :global(.tag) {
+    align-self: center;
+  }
+  .t-post-heading {
+    color: var(--ink);
+  }
+  .divider {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .next {
+    margin-left: auto;
+    text-align: right;
+  }
+  @media (max-width: 809px) {
+    .pager {
+      flex-direction: column;
+      gap: 12px;
+    }
+    .next {
+      margin-left: 0;
+      text-align: left;
+    }
+  }
+</style>

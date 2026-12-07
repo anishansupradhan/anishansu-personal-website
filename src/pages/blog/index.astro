@@ -1,0 +1,39 @@
+---
+// Blog index. Figma 3:219 (desktop) / 3:259 (phone).
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts } from '../../lib/posts';
+
+const posts = await getPosts();
+const description =
+  'Notes on code, tools and the things I break along the way. New posts show up here as soon as I publish them.';
+---
+
+<Base title="Writing" description={description}>
+  <section class="head">
+    <div class="container stack">
+      <p class="t-label eyebrow">$ ls ./blog</p>
+      <h1 class="t-display">Writing</h1>
+      <p class="t-body">{description}</p>
+    </div>
+  </section>
+  <section class="posts" aria-label="All posts">
+    <div class="container">
+      <PostList posts={posts} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head {
+    padding: var(--blog-head-top) 0 var(--blog-head-bottom);
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .posts {
+    padding: var(--blog-list-top) 0 var(--writing-bottom);
+  }
+</style>

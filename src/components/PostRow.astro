@@ -1,0 +1,64 @@
+---
+// Figma 2:163 (Desktop 2:149, Phone 2:156). Whole row is the link; hairline above each row.
+import Tag from './Tag.astro';
+import { url } from '../lib/url';
+import { formatDate, type Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const { title, summary, date, tag, draft } = post.data;
+---
+
+<li class="item">
+  <a class="row" href={url(`/blog/${post.id}/`)}>
+    <time class="t-mono date" datetime={date.toISOString()}>{formatDate(date)}</time>
+    <span class="text">
+      <span class="t-post-title">{title}{draft && <span class="t-label draft">draft</span>}</span>
+      <span class="t-body">{summary}</span>
+    </span>
+    <Tag name={tag} />
+  </a>
+</li>
+
+<style>
+  .item {
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .row {
+    display: flex;
+    align-items: flex-start;
+    gap: 32px;
+    padding-block: 22px;
+    transition: transform 0.2s ease;
+  }
+  .row:hover {
+    transform: translateX(4px);
+  }
+  .date {
+    flex: 0 0 110px;
+    color: var(--muted);
+  }
+  .text {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .draft {
+    margin-left: 8px;
+    color: var(--accent);
+  }
+  @media (max-width: 809px) {
+    .row {
+      flex-direction: column;
+      gap: 10px;
+    }
+    .date {
+      flex-basis: auto;
+    }
+  }
+</style>

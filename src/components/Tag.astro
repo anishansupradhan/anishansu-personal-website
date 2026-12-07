@@ -1,0 +1,21 @@
+---
+// Figma 2:114 — post tag pill: mono label with a hairline border.
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+---
+
+<span class="tag t-label">#{name}</span>
+
+<style>
+  .tag {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-tag);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+</style>

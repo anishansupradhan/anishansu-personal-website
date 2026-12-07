@@ -1,0 +1,135 @@
+/* Markdown output inside .prose (post body). Figma Post 3:299 / 3:334: blocks sit 20px apart. */
+.prose {
+  color: var(--article);
+  font-size: 17px;
+  line-height: 1.75;
+  letter-spacing: -0.005em;
+}
+
+.prose > * {
+  margin: 0;
+}
+.prose > * + * {
+  margin-top: 20px;
+}
+
+.prose h2 {
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.prose h3 {
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.prose a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+.prose a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+.prose strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.5em;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose li::marker {
+  color: var(--muted);
+}
+
+.prose blockquote {
+  padding-left: 1em;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+}
+
+/* Inline code: Geist Mono at 0.88em on --code-bg (spec; Figma can't show the background). */
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  color: var(--ink);
+  background: var(--code-bg);
+  padding: 0.12em 0.35em;
+  border-radius: 4px;
+  line-height: 1;
+}
+
+/* Code blocks (Shiki github-light). */
+.prose pre {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-x: auto;
+}
+.prose pre code {
+  font-family: inherit;
+}
+/* Optional filename: ```ts title="src/site.ts" */
+.prose pre[data-filename] {
+  padding-top: 44px;
+}
+.prose pre[data-filename]::before {
+  content: attr(data-filename);
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 6px 20px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Dark mode code blocks: Shiki writes the dark colors as --shiki-dark on each token. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .prose pre {
+    color: var(--shiki-dark) !important;
+    background-color: var(--code-bg) !important;
+  }
+  :root:not([data-theme='light']) .prose pre span {
+    color: var(--shiki-dark) !important;
+  }
+}
+:root[data-theme='dark'] .prose pre {
+  color: var(--shiki-dark) !important;
+  background-color: var(--code-bg) !important;
+}
+:root[data-theme='dark'] .prose pre span {
+  color: var(--shiki-dark) !important;
+}

@@ -1,0 +1,119 @@
+/* Design tokens. Source: Figma GWUriy7RAjT2v0bBUv4Pfy, Foundations (2:26), collection Color, mode Light. */
+:root {
+  /* Color */
+  --paper: #fafaf8;
+  --ink: #18181b;
+  --muted: #71717a;
+  --article: #3f3f46;
+  --line: #e6e6e2;
+  --accent: #15a150;
+  --code-bg: #efefeb;
+  --nav-bg: rgb(250 250 248 / 0.85);
+  --grid-line: rgb(24 24 27 / 0.07); /* ink at 7% */
+  --selection-fg: #fff;
+  color-scheme: light;
+
+  /* Terminal */
+  --term-bg: #141416;
+  --term-text: #a1a1aa;
+  --term-bright: #f4f4f5;
+  --term-green: #4ade80;
+  --term-border: #26262a;
+  --term-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.16), 0 8px 24px -6px rgb(0 0 0 / 0.18),
+    0 1px 2px 0 rgb(0 0 0 / 0.12);
+
+  /* Fonts */
+  --font-sans: 'Geist Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Responsive type (desktop values; tablet/phone overrides below) */
+  --display-size: 56px;
+  --display-leading: 1.05;
+  --post-heading-size: 44px;
+  --post-heading-leading: 1.1;
+  --post-heading-tracking: -0.035em;
+
+  /* Layout */
+  --content-max: 880px;
+  --article-max: 680px;
+  --gutter: 40px;
+  --nav-height: 64px;
+  --radius-tag: 4px;
+  --radius-terminal: 10px;
+
+  /* Section rhythm */
+  --intro-top: 112px;
+  --intro-bottom: 72px;
+  --writing-top: 24px;
+  --writing-bottom: 120px;
+  --blog-head-top: 96px;
+  --blog-head-bottom: 32px;
+  --blog-list-top: 16px;
+  --article-top: 72px;
+}
+
+/* Dark mode. Not in Figma: same structure, inverted neutrals, accent lifted to the terminal green
+   so it keeps AA contrast on the dark paper. Follows the OS setting unless the visitor picks one
+   with the nav toggle (stored as data-theme on <html>). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #232326;
+    --ink: #f4f4f5;
+    --muted: #a1a1aa;
+    --article: #d4d4d8;
+    --line: #3a3a3f;
+    --accent: #4ade80;
+    --code-bg: #2e2e32;
+    --nav-bg: rgb(35 35 38 / 0.85);
+    --grid-line: rgb(244 244 245 / 0.06);
+    --selection-fg: #232326;
+    --term-bg: #18181b;
+    --term-border: #2e2e33;
+    --term-shadow: 0 0 0 1px #3a3a3f, 0 24px 48px -16px rgb(0 0 0 / 0.45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --paper: #232326;
+  --ink: #f4f4f5;
+  --muted: #a1a1aa;
+  --article: #d4d4d8;
+  --line: #3a3a3f;
+  --accent: #4ade80;
+  --code-bg: #2e2e32;
+  --nav-bg: rgb(35 35 38 / 0.85);
+  --grid-line: rgb(244 244 245 / 0.06);
+  --selection-fg: #232326;
+  --term-bg: #18181b;
+  --term-border: #2e2e33;
+  --term-shadow: 0 0 0 1px #3a3a3f, 0 24px 48px -16px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+
+/* Tablet: 810–1199px (not drawn in Figma) */
+@media (max-width: 1199px) {
+  :root {
+    --display-size: 48px;
+    --post-heading-size: 40px;
+  }
+}
+
+/* Phone: < 810px */
+@media (max-width: 809px) {
+  :root {
+    --display-size: 38px;
+    --display-leading: 1.08;
+    --post-heading-size: 32px;
+    --post-heading-leading: 1.12;
+    --post-heading-tracking: -0.03em;
+    --gutter: 20px;
+    --intro-top: 72px;
+    --intro-bottom: 48px;
+    --writing-top: 16px;
+    --writing-bottom: 80px;
+    --blog-head-top: 64px;
+    --blog-head-bottom: 24px;
+    --blog-list-top: 8px;
+    --article-top: 48px;
+  }
+}

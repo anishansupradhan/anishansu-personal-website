@@ -1,0 +1,48 @@
+---
+// Figma 2:141 (Desktop 2:123, Phone 2:132). Sticky top bar.
+import NavLink from './NavLink.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { url } from '../lib/url';
+---
+
+<header class="nav">
+  <nav class="container nav-inner" aria-label="Main">
+    <a class="logo" href={url('/')}><span class="eyebrow">~/</span>anishansu</a>
+    <div class="links">
+      <NavLink href="/">index</NavLink>
+      <NavLink href="/blog/">blog</NavLink>
+      <ThemeToggle />
+    </div>
+  </nav>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: var(--nav-height);
+    background: var(--nav-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+</style>
